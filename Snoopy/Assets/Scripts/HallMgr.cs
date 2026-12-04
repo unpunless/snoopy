@@ -48,11 +48,6 @@ public class HallMgr : MonoBehaviour
             {
                 SceneManager.LoadScene("EndScene");
             });
-        if (m_CfgBtn != null)
-            m_CfgBtn.onClick.AddListener(() =>
-            {
-                SceneManager.LoadScene("CfgScene");
-            });
 
         for (int clear_Key = 0; clear_Key < GlobalValue.g_Key.Length; clear_Key++)
         {
@@ -74,6 +69,11 @@ public class HallMgr : MonoBehaviour
 
         }
 
+        ShowRoomCompletion(m_BedRoomBtn, 0);
+        ShowRoomCompletion(m_MusicRoomBtn, 1);
+        ShowRoomCompletion(m_LivingRoomBtn, 2);
+        ShowRoomCompletion(m_LabRoomBtn, 3);
+
         if (GlobalValue.g_Key.Length > 3 && GlobalValue.g_Key[0] > 0 && GlobalValue.g_Key[1] > 0 && GlobalValue.g_Key[2] > 0)
         {
             m_LabRoomBtn.interactable = true;
@@ -87,10 +87,42 @@ public class HallMgr : MonoBehaviour
         }
     }
 
+    private void ShowRoomCompletion(Button roomButton, int keyIndex)
+    {
+        if (roomButton == null || GlobalValue.g_Key[keyIndex] == 0)
+            return;
+
+        GameObject badge = new GameObject("Room Complete", typeof(RectTransform), typeof(Image));
+        RectTransform badgeRect = badge.GetComponent<RectTransform>();
+        badgeRect.SetParent(roomButton.transform, false);
+        badgeRect.anchorMin = new Vector2(0.5f, 0.5f);
+        badgeRect.anchorMax = badgeRect.anchorMin;
+        badgeRect.anchoredPosition = new Vector2(0f, 22f);
+        badgeRect.sizeDelta = new Vector2(88f, 32f);
+
+        Image background = badge.GetComponent<Image>();
+        background.color = new Color32(39, 79, 57, 245);
+        background.raycastTarget = false;
+
+        GameObject label = new GameObject("Completion Label", typeof(RectTransform), typeof(Text));
+        Text text = label.GetComponent<Text>();
+        RectTransform labelRect = text.rectTransform;
+        labelRect.SetParent(badgeRect, false);
+        labelRect.anchorMin = Vector2.zero;
+        labelRect.anchorMax = Vector2.one;
+        labelRect.offsetMin = Vector2.zero;
+        labelRect.offsetMax = Vector2.zero;
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.fontSize = 20;
+        text.alignment = TextAnchor.MiddleCenter;
+        text.color = Color.white;
+        text.raycastTarget = false;
+        text.text = "\uC644\uB8CC";
+    }
+
     public void GoToCfgScene()
     {
-        PlayerPrefs.SetString("PreviousScene", SceneManager.GetActiveScene().name);
-        SceneManager.LoadScene("CfgScene");
+        CfgMgr.OpenFrom(SceneManager.GetActiveScene().name);
     }
 
 }

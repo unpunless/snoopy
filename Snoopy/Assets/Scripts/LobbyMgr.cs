@@ -22,16 +22,10 @@ public class LobbyMgr : MonoBehaviour
                 SceneManager.LoadScene("HallScene");
             });
 
-        if (m_CfgBtn != null)
-            m_CfgBtn.onClick.AddListener(() =>
-            {
-                SceneManager.LoadScene("CfgScene");
-            });
     }
 
     public void GoToCfgScene()
     {
-        PlayerPrefs.SetString("PreviousScene", SceneManager.GetActiveScene().name);
-        SceneManager.LoadScene("CfgScene");
+        CfgMgr.OpenFrom(SceneManager.GetActiveScene().name);
     }
 }

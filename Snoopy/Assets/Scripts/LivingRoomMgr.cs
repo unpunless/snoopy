@@ -2,7 +2,6 @@ using JetBrains.Annotations;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.Assertions.Must;
 using UnityEngine.EventSystems;           //<--- PointerEventData 사용을 위한 네임스페이스 추가
@@ -53,8 +52,6 @@ public class LivingRoomMgr : MonoBehaviour
         // m_WindowCloseBtn 클릭 이벤트 등록
         m_WindowCloseBtn.onClick.AddListener(OnCurtainClicked);
 
-        m_TvAfterBtn.onClick.AddListener(CheckTvImage);
-
         if (m_Hall4Btn != null)
             m_Hall4Btn.onClick.AddListener(() =>
             {
@@ -97,59 +94,30 @@ public class LivingRoomMgr : MonoBehaviour
             }
         }
 
-        for (int clear_Tv = 0; clear_Tv < GlobalValue.g_Tv.Length; clear_Tv++)
-        {
-            if (0 < GlobalValue.g_Tv[clear_Tv])
-            {
-                if (clear_Tv < m_Tv.Length)
-                {
-                    m_Tv[clear_Tv].gameObject.SetActive(true);
+        bool tvSolved = GlobalValue.g_Tv[1] > 0;
+        bool clockSolved = GlobalValue.g_Key[2] > 0;
 
-                }
-            }
-        }
-
-        for (int ClockImg = 0; ClockImg < GlobalValue.g_clock.Length; ClockImg++)
-        {
-            if (0 < GlobalValue.g_clock[ClockImg])
-            {
-                if (ClockImg < m_Clock.Length)
-                {
-                    m_Clock[ClockImg].SetActive(true);
-                }
-            }
-        }
-
-        #region Wrong_Code
-        //for (int set_Bubble = 0; set_Bubble < GlobalValue.g_SpeechBubble.Length; set_Bubble++)
-        //{
-        //    if (0 < GlobalValue.g_SpeechBubble[set_Bubble])
-        //    {
-        //        if (set_Bubble < SpeechBubble1.Length)
-        //        {
-        //            SpeechBubble1[set_Bubble].SetActive(true);
-        //        }
-        //    }
-        //}
-        #endregion
+        m_Tv[0].SetActive(!tvSolved);
+        m_Tv[1].SetActive(tvSolved);
+        m_ClockBtn.interactable = tvSolved && !clockSolved;
+        m_Clock[0].SetActive(!clockSolved);
+        m_Clock[1].SetActive(clockSolved);
+        ApplyCurtainState();
     }
 
     void OnCurtainClicked()
     {
-        m_WindowCloseBtn.gameObject.SetActive(false);
-        m_WindowImg.gameObject.SetActive(true);
-        m_RemoConBtn.gameObject.SetActive(true);
+        GlobalValue.LivingRoomCurtainOpened = true;
+        ApplyCurtainState();
     }
 
-    void CheckTvImage()
+    private void ApplyCurtainState()
     {
-        if (m_TvBefaorImg == null)
-        {
-            m_Tv[0].gameObject.SetActive(false);
-
-            m_Tv[1].gameObject.SetActive(true);
-            GlobalValue.g_Tv[1] = 1;
-        }
+        bool tvSolved = GlobalValue.g_Tv[1] > 0;
+        bool opened = GlobalValue.LivingRoomCurtainOpened || tvSolved;
+        m_WindowCloseBtn.gameObject.SetActive(!opened);
+        m_WindowImg.gameObject.SetActive(opened);
+        m_RemoConBtn.gameObject.SetActive(opened && !tvSolved);
     }
 
     void Update()
@@ -182,11 +150,9 @@ public class LivingRoomMgr : MonoBehaviour
 
         if (m_Tv[1].gameObject.activeSelf == true)
         {
-            m_ClockBtn.interactable = true;
-
             SpeechBubble[0].gameObject.SetActive(false);
             SpeechBubble[1].gameObject.SetActive(false);
-            SpeechBubble[2].gameObject.SetActive(true);
+            SpeechBubble[2].gameObject.SetActive(GlobalValue.g_Key[2] == 0);
         }
     }
 

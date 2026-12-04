@@ -8,12 +8,15 @@ public class GlobalValue
     public static int[] g_WoodStock = new int[3];
     public static int[] g_Key = new int[4];
     public static int[] g_Gita = new int[2];
+    public static bool LivingRoomCurtainOpened;
     public static int[] g_Tv = new int[2];
     public static int[] g_SpeechBubble = new int[3];
     public static int[] g_clock = new int[2];
 
     public static void ClearGame()
     {
+        LivingRoomCurtainOpened = false;
+
         for (int set_WoodStock = 0; set_WoodStock < g_WoodStock.Length; set_WoodStock++)
         {
             g_WoodStock[set_WoodStock] = 0;

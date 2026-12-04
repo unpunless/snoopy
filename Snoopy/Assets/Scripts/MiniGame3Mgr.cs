@@ -27,14 +27,12 @@ public class MiniGame3Mgr : MonoBehaviour
     public Image hourHandImage;  // 시침 이미지
     public Image minuteHandImage;  // 분침 이미지
 
-    private float hourRotationAngle = 30f;  // 1시간당 30도
-    private float minuteRotationAngle = 6f;  // 1분당 6도
+    private const int TargetHour = 2;
+    private const int TargetMinute = 6;
 
-    private int targetHour = 2;  // 목표 시간: 2시
-    private int targetMinute = 6;  // 목표 분: 6분
-
-    private float currentHourAngle;
-    private float currentMinuteAngle;
+    private int currentHour;
+    private int currentMinute;
+    private bool solved;
 
     public Button Clock_Hint;
     public Text Clock_txt;
@@ -72,16 +70,11 @@ public class MiniGame3Mgr : MonoBehaviour
         SetRandomTime();
     }
 
-    void Update()
-    {
-        CheckHour();
-    }
-
     public void CheckHour()
     {
-        // 게임 클리어 체크
-        if (GetCurrentHour() == targetHour && GetCurrentMinute() == targetMinute)
+        if (!solved && currentHour == TargetHour && currentMinute == TargetMinute)
         {
+            solved = true;
             m_WoodStock3.gameObject.SetActive(true);
             GlobalValue.g_WoodStock[2] = 1;
 
@@ -101,52 +94,35 @@ public class MiniGame3Mgr : MonoBehaviour
 
     public void SetRandomTime()
     {
-        // 시침 이미지 각도 설정
-        currentHourAngle = Random.Range(0, 360);
-        hourHandTransform.rotation = Quaternion.Euler(0f, 0f, -currentHourAngle);
+        const int targetTime = TargetHour * 60 + TargetMinute;
+        int startingTime = Random.Range(0, 12 * 60 - 1);
+        if (startingTime >= targetTime)
+            startingTime++;
 
-        // 분침 이미지 각도 설정
-        currentMinuteAngle = Random.Range(0, 360);
-        minuteHandTransform.rotation = Quaternion.Euler(0f, 0f, -currentMinuteAngle);
-    }
-
-    public void IncrementHour()
-    {
-        currentHourAngle = (currentHourAngle + hourRotationAngle) % 360;
+        currentHour = startingTime / 60;
+        currentMinute = startingTime % 60;
         UpdateClockHands();
     }
 
-    public void DecrementHour()
-    {
-        currentHourAngle = (currentHourAngle - hourRotationAngle + 360) % 360;
-        UpdateClockHands();
-    }
+    public void IncrementHour() => AdjustTime(1, 0);
+    public void DecrementHour() => AdjustTime(-1, 0);
+    public void IncrementMinute() => AdjustTime(0, 1);
+    public void DecrementMinute() => AdjustTime(0, -1);
 
-    public void IncrementMinute()
+    private void AdjustTime(int hours, int minutes)
     {
-        currentMinuteAngle = (currentMinuteAngle + minuteRotationAngle) % 360;
-        UpdateClockHands();
-    }
+        if (solved)
+            return;
 
-    public void DecrementMinute()
-    {
-        currentMinuteAngle = (currentMinuteAngle - minuteRotationAngle + 360) % 360;
+        currentHour = (currentHour + hours + 12) % 12;
+        currentMinute = (currentMinute + minutes + 60) % 60;
         UpdateClockHands();
+        CheckHour();
     }
 
     public void UpdateClockHands()
     {
-        hourHandTransform.rotation = Quaternion.Euler(0f, 0f, -currentHourAngle);
-        minuteHandTransform.rotation = Quaternion.Euler(0f, 0f, -currentMinuteAngle);
-    }
-
-    private int GetCurrentHour()
-    {
-        return Mathf.RoundToInt(currentHourAngle / hourRotationAngle) % 12;
-    }
-
-    private int GetCurrentMinute()
-    {
-        return Mathf.RoundToInt(currentMinuteAngle / minuteRotationAngle) % 60;
+        hourHandTransform.rotation = Quaternion.Euler(0f, 0f, -currentHour * 30f);
+        minuteHandTransform.rotation = Quaternion.Euler(0f, 0f, -currentMinute * 6f);
     }
 }

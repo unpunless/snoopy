@@ -87,39 +87,15 @@ public class MusicRoomMgr : MonoBehaviour
             }
         }
 
-        for (int clear_Gita = 0; clear_Gita < GlobalValue.g_Gita.Length; clear_Gita++)
-        {
-            if (0 < GlobalValue.g_Gita[clear_Gita])
-            {
-                m_Gita[clear_Gita].gameObject.SetActive(true);
-            }
-        }
-    }
-
-    void Update()
-    {
-        if(m_GitaAfterBtn.gameObject.activeSelf == true)
-        {
-            m_Music_Speech1.gameObject.SetActive(false);
-            m_Music_Speech2.gameObject.SetActive(true);
-        }
-
         if (m_GitaAfterBtn != null)
+            m_GitaAfterBtn.onClick.AddListener(() => SoundMgr.Instance.PlayGitaSound());
+
+        if (GlobalValue.g_Gita[1] > 0)
         {
-            m_GitaAfterBtn.onClick.AddListener(() =>
-            {
-                m_WoodStock2.gameObject.SetActive(true);
-                GlobalValue.g_WoodStock[1] = 1;
-
-                m_Key2.gameObject.SetActive(true);
-                GlobalValue.g_Key[1] = 1;
-
-
-                if(m_GitaAfterBtn.gameObject.activeSelf == true)
-                {
-                    SoundMgr.Instance.PlayGitaSound();
-                }
-            });
+            m_GitaBeforeBtn.gameObject.SetActive(false);
+            m_GitaAfterBtn.gameObject.SetActive(true);
+            m_Music_Speech1.gameObject.SetActive(false);
+            m_Music_Speech2.gameObject.SetActive(false);
         }
     }
 }

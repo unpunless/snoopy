@@ -22,11 +22,12 @@ public class LabRoomMgr : MonoBehaviour
                 SceneManager.LoadScene("HallScene");
             });
 
-        if (m_Table != null)
-            m_Table.onClick.AddListener(() =>
-            {
-                SceneManager.LoadScene("MiniGameSc4");
-            });
+        bool solved = GlobalValue.g_Key[3] > 0;
+        m_Table.interactable = !solved;
+        if (solved)
+            ShowExitHint();
+        else
+            m_Table.onClick.AddListener(() => SceneManager.LoadScene("MiniGameSc4"));
 
         for (int clear_Key = 0; clear_Key < GlobalValue.g_Key.Length; clear_Key++)
         {
@@ -57,9 +58,26 @@ public class LabRoomMgr : MonoBehaviour
         }
     }
 
-    // Update is called once per frame
-    void Update()
+    private void ShowExitHint()
     {
-        
+        Canvas canvas = m_Table.GetComponentInParent<Canvas>();
+        GameObject hint = new GameObject("Lab Exit Hint", typeof(RectTransform), typeof(Text));
+        Text text = hint.GetComponent<Text>();
+        RectTransform rect = text.rectTransform;
+        rect.SetParent(canvas.transform, false);
+        rect.anchorMin = new Vector2(0.5f, 1f);
+        rect.anchorMax = rect.anchorMin;
+        rect.pivot = new Vector2(0.5f, 1f);
+        rect.anchoredPosition = new Vector2(0f, -20f);
+        rect.sizeDelta = new Vector2(620f, 56f);
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.fontSize = 26;
+        text.alignment = TextAnchor.MiddleCenter;
+        text.color = new Color32(255, 248, 225, 255);
+        text.raycastTarget = false;
+        text.text = "\uB9C8\uC9C0\uB9C9 \uC5F4\uC1E0 \uD68D\uB4DD! \uBCF5\uB3C4\uC758 \uCD9C\uAD6C\uB85C \uAC00\uC138\uC694.";
+        Outline outline = hint.AddComponent<Outline>();
+        outline.effectColor = new Color32(32, 27, 23, 255);
+        outline.effectDistance = new Vector2(2f, 2f);
     }
 }

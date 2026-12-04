@@ -20,7 +20,7 @@ public class MiniGame4Mgr : MonoBehaviour
 
     public Button m_LabRoomBtn = null;
 
-    int keysPressed = 0;
+    private readonly bool[] placedKeys = new bool[3];
 
     // Start is called before the first frame update
     void Start()
@@ -43,51 +43,25 @@ public class MiniGame4Mgr : MonoBehaviour
             }
         }
 
-        if (Key1Btn != null)
-            Key1Btn.onClick.AddListener(() =>
-            {
-                m_Key[0].gameObject.SetActive(false);
-                Key1Img.gameObject.SetActive(true);
-                keysPressed++;
-                CheckAllKeysPressed();
-            });
-        if (Key2Btn != null)
-            Key2Btn.onClick.AddListener(() =>
-            {
-                m_Key[1].gameObject.SetActive(false);
-                Key2Img.gameObject.SetActive(true);
-                keysPressed++;
-                CheckAllKeysPressed();
-            });
-        if (Key3Btn != null)
-            Key3Btn.onClick.AddListener(() =>
-            {
-                m_Key[2].gameObject.SetActive(false);
-                Key3Img.gameObject.SetActive(true);
-                keysPressed++;
-                CheckAllKeysPressed();
-            });
-
+        Key1Btn.onClick.AddListener(() => PlaceKey(0, Key1Btn, Key1Img));
+        Key2Btn.onClick.AddListener(() => PlaceKey(1, Key2Btn, Key2Img));
+        Key3Btn.onClick.AddListener(() => PlaceKey(2, Key3Btn, Key3Img));
     }
-    
 
-    // Check if all keys are pressed and activate m_Key[3] if true
-    private void CheckAllKeysPressed()
+    private void PlaceKey(int index, Button button, Image placedImage)
     {
-        if (keysPressed >= 3)
+        if (placedKeys[index] || GlobalValue.g_Key[index] == 0 || GlobalValue.g_Key[3] > 0)
+            return;
+
+        placedKeys[index] = true;
+        button.interactable = false;
+        m_Key[index].SetActive(false);
+        placedImage.gameObject.SetActive(true);
+
+        if (placedKeys[0] && placedKeys[1] && placedKeys[2])
         {
-            Debug.Log("¸¶Áö¸· Å°¸¦ È¹µæ");
             GlobalValue.g_Key[3] = 1;
-            m_Key[3].gameObject.SetActive(true);
-
-            m_Key[GlobalValue.g_Key.Length - 2].gameObject.SetActive(false);
-
+            m_Key[3].SetActive(true);
         }
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-       
     }
 }

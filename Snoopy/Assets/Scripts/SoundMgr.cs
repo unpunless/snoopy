@@ -19,19 +19,7 @@ public class SoundMgr : G_Singleton<SoundMgr>
     {
         base.Init();
 
-        if (audioSlider != null)
-            audioSlider.onValueChanged.AddListener(SliderChanged);
-
-        // 저장된 값이 있는지 확인 후 씬을 로드할 때 불러옴
-        if (PlayerPrefs.HasKey("AudioSliderValue"))
-        {
-            savedValue = PlayerPrefs.GetFloat("AudioSliderValue");
-            audioSlider.value = savedValue;
-        }
-        else
-        {
-            savedValue = audioSlider.value;
-        }
+        BindVolumeSlider(audioSlider);
 
         //Main_AudioSource 컴포넌트 설정
         if (mainAudioSource == null)
@@ -42,60 +30,46 @@ public class SoundMgr : G_Singleton<SoundMgr>
             mainAudioSource.loop = true;
             mainAudioSource.clip = Main_Sound;
         }
-        AudioControl(); // 저장된 값에 따라 사운드를 설정
     }
 
     void Start()
     {
-        if (masterMixer != null)
-            masterMixer.SetFloat("BGM", audioSlider.value);
+        ApplyVolume();
     }
 
-    // Update is called once per frame
     void Update()
     {
-        //Missing된 슬라이드 오브젝트를 다시 등록
-        if (audioSlider == null)
-        {
-            GameObject a_SObj = GameObject.Find("VolumeSlider");
-            if (a_SObj != null)
-                audioSlider = a_SObj.GetComponent<Slider>();
+        if (audioSlider != null)
+            return;
 
-            if (audioSlider != null)
-                audioSlider.onValueChanged.AddListener(SliderChanged);
-        }
-    }
-    #region AudioCtrl
-    public void AudioControl()
-    {
-        float sound = audioSlider.value;
-
-        if (sound == -40f) masterMixer.SetFloat("BGM", -80);
-        else masterMixer.SetFloat("BGM", sound);
-
-        Debug.Log("sound : " + sound);
+        GameObject sliderObject = GameObject.Find("VolumeSlider");
+        if (sliderObject != null)
+            BindVolumeSlider(sliderObject.GetComponent<Slider>());
     }
 
-    public void ToggleAudioVolume()
+    private void BindVolumeSlider(Slider slider)
     {
-        AudioListener.volume = AudioListener.volume == 0 ? 0 : 1;
-    }
-    #endregion
+        if (slider == null)
+            return;
 
-    public void SaveSliderValue()
+        audioSlider = slider;
+        savedValue = PlayerPrefs.GetFloat("AudioSliderValue", slider.value);
+        slider.SetValueWithoutNotify(savedValue);
+        slider.onValueChanged.AddListener(SliderChanged);
+    }
+
+    private void ApplyVolume()
     {
-        savedValue = audioSlider.value;
-        PlayerPrefs.SetFloat("AudioSliderValue", savedValue);
+        if (masterMixer != null)
+            masterMixer.SetFloat("BGM", savedValue);
+    }
+
+    private void SliderChanged(float value)
+    {
+        savedValue = value;
+        ApplyVolume();
+        PlayerPrefs.SetFloat("AudioSliderValue", value);
         PlayerPrefs.Save();
-
-        Debug.Log("value : " + savedValue);
-    }
-
-    void SliderChanged(float value)
-    {
-        AudioControl();
-        ToggleAudioVolume();
-        SaveSliderValue();
     }
 
     public void PlayPainoSound()
@@ -121,8 +95,4 @@ public class SoundMgr : G_Singleton<SoundMgr>
         mainAudioSource.Play();
     }
 
-    private void OnApplicationQuit()
-    {
-        audioSlider.value = -10.0f;
-    }
 }

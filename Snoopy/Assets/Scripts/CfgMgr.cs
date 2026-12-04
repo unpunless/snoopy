@@ -8,18 +8,24 @@ public class CfgMgr : MonoBehaviour
     public Renderer Renderer;
     public Button m_GoBackBtn;
 
-    private string previousSceneName;
+    private static string previousSceneName;
 
     void Start()
     {
-        previousSceneName = PlayerPrefs.GetString("PreviousScene");
-
         if (m_LobbyBtn != null) m_LobbyBtn.onClick.AddListener(() 
             => SceneManager.LoadScene("LobbyScene"));
     }
 
+    public static void OpenFrom(string sceneName)
+    {
+        previousSceneName = sceneName;
+        SceneManager.LoadScene("CfgScene");
+    }
+
     public void GoBack()
     {
-        SceneManager.LoadScene(previousSceneName);
+        string destination = previousSceneName ?? "LobbyScene";
+        previousSceneName = null;
+        SceneManager.LoadScene(destination);
     }
 }
